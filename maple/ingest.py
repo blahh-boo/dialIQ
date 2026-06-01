@@ -161,7 +161,7 @@ def _normalize_state(raw: str | None) -> str | None:
 class PhoneParseError(ValueError):
     """Raised when a phone number cannot be normalized to E.164."""
 
-
+## Thiis is the normalized lead table format, after parsing/normalizing the raw xlsx row but before DB insertion.
 class LeadIngest(BaseModel):
     """A normalized lead row ready for DB insertion."""
 
@@ -252,7 +252,8 @@ def _infer_timezone(postal_code: str | None, state: str | None) -> str | None:
 
     return None
 
-
+## This is the normalized lead format, after parsing/normalizing the raw xlsx row but before DB insertion.
+## creates a LeadIngest object
 def normalize_row(row: dict[str, Any], *, source_row_index: int) -> LeadIngest:
     """Normalize a single raw xlsx row into a `LeadIngest`.
 

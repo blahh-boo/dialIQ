@@ -4,6 +4,11 @@ All endpoints live under `/api/`. Read-only for now (queue + detail). Action
 endpoints (dial/email/meeting/sequence/snooze) will follow in a later pass.
 """
 
+# EVERYTHING IN ROUTES IS JUST FOR FRONTEND AFTER DATA IS DONE. This is where we define the endpoints that the frontend will call to get data about leads, 
+# campaign stats, and the SDR's identity. The endpoints query the database for the relevant information, build response objects using Pydantic models, 
+# and return them to the frontend. The frontend can then display this information in the SDR Cockpit UI.
+
+
 from __future__ import annotations
 
 from typing import Any, Literal, cast
@@ -71,6 +76,10 @@ def _build_lead_response(
     )
 
 
+ ## This function is a helper that fetches the latest scored row per lead, joined for display.
+ #  It queries the database for all leads, call attempts, extractions, and scores, and then builds a dictionary to keep track of the best score for each lead.
+ #  Finally, it returns a list of the best scores for each lead.
+
 def _fetch_latest_per_lead(session: Session) -> list[tuple[Lead, CallAttempt, Extraction, Score]]:
     """Return the latest scored row per lead, joined for display."""
     rows = (
@@ -87,12 +96,15 @@ def _fetch_latest_per_lead(session: Session) -> list[tuple[Lead, CallAttempt, Ex
     return list(best.values())
 
 
+
 @router.get("/leads", response_model=LeadsListResponse)
 def list_leads(
     tier: str | None = Query(None, pattern="^(HOT|WARM|COLD)$"),
     q: str | None = Query(None, min_length=1),
 ) -> LeadsListResponse:
     """Return ranked queue. HOT → WARM → COLD, then numeric_score ASC."""
+    ## THis is bascially an if statement setting the session variable to session_scope() and then running the code indented under it. 
+    # session_scope() is a context manager that handles opening and closing the database session.
     with session_scope() as session:
         rows = _fetch_latest_per_lead(session)
         leads = [_build_lead_response(*r) for r in rows]
@@ -117,7 +129,16 @@ def list_leads(
         )
     )
     return LeadsListResponse(leads=leads)
+#leadlistresponse is just a model
 
+## This endpoint is for the lead detail page returns ranked queue. HOT → WARM → COLD, then numeric_score ASC.
+## THis is saying hey give me the LeadsListResponse object 
+
+# The front end calls the leads response from the backend and then the backend goes and gets the data from the database and then returns it to the 
+# frontend in the form of a LeadsListResponse object. The frontend can then display this information in the SDR Cockpit UI.
+
+## This leads endpoing fetches the data from the tables by querying through it and joining from
+## initial lead_id. The ORM allows us to use session.query to fetch the objects and display in FE
 
 @router.get("/leads/{lead_id}", response_model=LeadDetailResponse)
 def get_lead(lead_id: int) -> LeadDetailResponse:
