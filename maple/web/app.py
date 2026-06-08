@@ -32,9 +32,11 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+## Middleware is what decides whether to reject a request before it reaches the route handler
+## we cant call for example a DELETE since we said only GET and POST
 
 app.include_router(api_router)
-
+## Here we include the API router that we defined in routes.py, which contains the endpoints for our application. All of the endpoints called from frontend 
 
 def _verify_secret(request: Request) -> None:
     """Reject requests that don't carry the configured Vapi webhook secret."""
@@ -101,3 +103,4 @@ async def vapi_webhook(request: Request, background_tasks: BackgroundTasks) -> J
 @app.get("/health")
 async def health() -> JSONResponse:
     return JSONResponse({"status": "ok"})
+## verify that up and running 

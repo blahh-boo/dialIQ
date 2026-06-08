@@ -290,7 +290,9 @@ def _persist_extraction(
         )
     )
 
-
+# This function is responsible for recording the outcome of a call attempt. It takes in the call request, the placed call information, and the database session 
+# and Claude client for processing. The function persists the call attempt information in the database 
+# and, if a report is available (for mock/replay scenarios), it also persists the transcript and runs the extraction pipeline to classify, extract, and score the call data.
 def record_call_outcome(
     request: CallRequest,
     placed: PlacedCall,
@@ -339,6 +341,8 @@ def record_call_outcome(
     except Exception:
         logger.exception("Extraction failed for call_attempt %d", attempt.id)
 
+## This function is the main campaign loop, which orchestrates the entire process of selecting leads, placing calls, and recording outcomes.
+## Decides what to otder, places the call, inspect transcript, score and write back
 
 def run_campaign(
     *,
