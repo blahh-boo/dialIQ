@@ -1,3 +1,4 @@
+<img width="1430" height="779" alt="Screenshot 2026-06-25 at 11 54 34 PM" src="https://github.com/user-attachments/assets/343f6412-a8b7-4ea0-a331-b5ecb0f40907" />
 # dialIQ
 
 Automated phone-based mystery shopping for restaurant leads. Places a takeout-order call via Vapi, extracts ten structured facts per call with Claude, scores each call deterministically, and outputs an SDR-ranked CSV.
