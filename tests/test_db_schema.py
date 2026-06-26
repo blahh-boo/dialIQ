@@ -10,7 +10,7 @@ SQLite DB so that whole class of dialect bug fails loudly in CI.
 from __future__ import annotations
 
 import sqlalchemy as sa
-from maple.db import (
+from dialiq.db import (
     AnsweredBy,
     Base,
     CallAttempt,

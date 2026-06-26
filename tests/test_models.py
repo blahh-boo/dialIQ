@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from maple.db import (
+from dialiq.db import (
     AnsweredBy,
     Base,
     CallAttempt,

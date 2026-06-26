@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from maple.llm.schemas import (
+from dialiq.llm.schemas import (
     CallFacts,
     ExtractionMetadata,
     FieldEvidence,

@@ -17,7 +17,7 @@ explains.
 
 from __future__ import annotations
 
-from maple.llm.schemas import CallFacts, Deduction, ScoreResult, TierLiteral
+from dialiq.llm.schemas import CallFacts, Deduction, ScoreResult, TierLiteral
 
 # v2: unknown rings and "no upsell" no longer penalize — absent evidence and a
 #     pure-upside signal are not bad experiences. See principles 1 & 4 below.

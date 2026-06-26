@@ -15,16 +15,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
-from maple.config import get_settings
-from maple.db import session_scope
-from maple.llm.client import ClaudeClient
-from maple.web.models import VapiEndOfCallReport
-from maple.web.pipeline import run_extraction_pipeline, upsert_call_attempt
-from maple.web.routes import router as api_router
+from dialiq.config import get_settings
+from dialiq.db import session_scope
+from dialiq.llm.client import ClaudeClient
+from dialiq.web.models import VapiEndOfCallReport
+from dialiq.web.pipeline import run_extraction_pipeline, upsert_call_attempt
+from dialiq.web.routes import router as api_router
 
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Mystery Shop Webhook", docs_url=None, redoc_url=None)
+app = FastAPI(title="dialIQ Webhook", docs_url=None, redoc_url=None)
 
 app.add_middleware(
     CORSMiddleware,
@@ -36,7 +36,8 @@ app.add_middleware(
 ## we cant call for example a DELETE since we said only GET and POST
 
 app.include_router(api_router)
-## Here we include the API router that we defined in routes.py, which contains the endpoints for our application. All of the endpoints called from frontend 
+## Here we include the API router that we defined in routes.py, which contains the endpoints for our application. All of the endpoints called from frontend
+
 
 def _verify_secret(request: Request) -> None:
     """Reject requests that don't carry the configured Vapi webhook secret."""
@@ -103,4 +104,6 @@ async def vapi_webhook(request: Request, background_tasks: BackgroundTasks) -> J
 @app.get("/health")
 async def health() -> JSONResponse:
     return JSONResponse({"status": "ok"})
-## verify that up and running 
+
+
+## verify that up and running

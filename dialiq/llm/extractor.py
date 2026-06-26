@@ -7,14 +7,14 @@ from typing import Any, cast
 
 import anthropic
 
-from maple.llm.client import ClaudeClient
-from maple.llm.schemas import (
+from dialiq.llm.client import ClaudeClient
+from dialiq.llm.schemas import (
     AnsweredBy,
     CallFacts,
     ExtractionMetadata,
     FieldEvidence,
 )
-from maple.voice import EndOfCallReport
+from dialiq.voice import EndOfCallReport
 
 logger = logging.getLogger(__name__)
 

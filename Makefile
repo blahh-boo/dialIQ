@@ -1,4 +1,4 @@
-# Mystery Shop — operator entrypoints.
+# dialIQ — operator entrypoints.
 # Thin wrappers; all defensive logic lives in scripts/ and the CLI so the
 # steps stay individually runnable and inspectable.
 
@@ -12,14 +12,14 @@ help:  ## Show this help
 setup:  ## One-time: create schema (SQLite by default) + health-check
 	@bash scripts/setup.sh
 
-seed:  ## Deterministic demo data (ingest → reset → campaign). Re-run-safe.
+seed:  ## Deterministic sample data (ingest → reset → campaign). Re-run-safe.
 	@bash scripts/seed.sh
 
 reset:  ## Wipe call data only (interactive confirm); leaves leads intact
-	@uv run mystery-shop reset
+	@uv run dialiq reset
 
 api:  ## Run the backend (terminal 1)
-	@uv run uvicorn maple.web.app:app --reload
+	@uv run uvicorn dialiq.web.app:app --reload
 
 ui:  ## Run the frontend (terminal 2)
 	@npm --prefix frontend run dev
@@ -32,7 +32,7 @@ call:  ## Call ONE number live. Usage: make call NUMBER=+1XXXXXXXXXX
 	# before running a full campaign. Polls until the call ends — no ngrok needed.
 	# Saves a reusable transcript to samples/transcripts/real_call.json.
 	@test -n "$(NUMBER)" || (echo "Error: NUMBER is required. Usage: make call NUMBER=+1XXXXXXXXXX" && exit 1)
-	@RUN_MODE=live uv run mystery-shop call \
+	@RUN_MODE=live uv run dialiq call \
 	  --to "$(NUMBER)" \
 	  --save-fixture samples/transcripts/real_call.json
 
@@ -40,12 +40,12 @@ campaign-live:  ## Run a live campaign against the real lead list. Usage: make c
 	# Use when: running the actual mystery-shop operation against real restaurants.
 	# Respects business hours (11am–2pm local) and the no-answer retry cap.
 	@test -n "$(LIMIT)" || (echo "Error: LIMIT is required. Usage: make campaign-live LIMIT=20" && exit 1)
-	@RUN_MODE=live uv run mystery-shop campaign --limit "$(LIMIT)"
+	@RUN_MODE=live uv run dialiq campaign --limit "$(LIMIT)"
 
 mock:  ## Run a mock campaign locally (no calls, no credits). Usage: make mock LIMIT=5
-	# Use when: developing, testing pipeline changes, or demoing offline.
+	# Use when: developing, testing pipeline changes, or running offline.
 	# Uses canned transcripts from samples/transcripts/ — zero network, zero cost.
 	# Safe to run anytime; --ignore-business-hours so it works at any hour.
-	@uv run mystery-shop campaign \
+	@uv run dialiq campaign \
 	  --limit "$(or $(LIMIT),5)" \
 	  --ignore-business-hours

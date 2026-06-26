@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from maple.voice import (
+from dialiq.voice import (
     EndOfCallReport,
     MockProvider,
     PlacedCall,
@@ -190,7 +190,9 @@ def test_call_to_report_maps_core_fields() -> None:
 
 
 def test_call_to_report_uses_seconds_from_start_for_time() -> None:
-    msgs = [_fake_msg(role="bot", message="Thanks for calling", seconds_from_start=4.2, duration=1.1)]
+    msgs = [
+        _fake_msg(role="bot", message="Thanks for calling", seconds_from_start=4.2, duration=1.1)
+    ]
     report = _call_to_report(_fake_call(messages=msgs))
     assert len(report.messages) == 1
     assert report.messages[0].role == "bot"

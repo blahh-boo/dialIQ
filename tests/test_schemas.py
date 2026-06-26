@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from maple.llm.schemas import (
+from dialiq.llm.schemas import (
     CallFacts,
     Deduction,
     FieldEvidence,

@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "mystery-shop"
+name = "dialiq"
 version = "0.1.0"
 description = "Mystery shopping system for restaurants — automated phone-call extraction and lead scoring via Vapi + Anthropic."
 readme = "README.md"
@@ -27,7 +27,7 @@ dependencies = [
 ]
 
 [project.scripts]
-mystery-shop = "maple.cli:app"
+dialiq = "dialiq.cli:app"
 
 [dependency-groups]
 dev = [
@@ -44,12 +44,12 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["maple"]
+packages = ["dialiq"]
 
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-src = ["maple", "tests"]
+src = ["dialiq", "tests"]
 
 [tool.ruff.lint]
 select = [
@@ -76,7 +76,7 @@ ignore = ["E501"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "ARG"]
 # Protocol implementors that intentionally ignore call parameters
-"maple/voice.py" = ["ARG002"]
+"dialiq/voice.py" = ["ARG002"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -105,7 +105,7 @@ markers = [
 ]
 
 [tool.coverage.run]
-source = ["maple"]
+source = ["dialiq"]
 branch = true
 
 [tool.coverage.report]

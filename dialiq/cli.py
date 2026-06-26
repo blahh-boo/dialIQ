@@ -7,7 +7,7 @@ from pathlib import Path
 import typer
 
 app = typer.Typer(
-    name="mystery-shop",
+    name="dialiq",
     help="Mystery shopping system for restaurant phone experience.",
     no_args_is_help=True,
     add_completion=False,
@@ -20,8 +20,8 @@ def doctor() -> None:
     from pydantic import ValidationError
     from sqlalchemy import text
 
-    from maple.config import RunMode, get_settings
-    from maple.db import session_scope
+    from dialiq.config import RunMode, get_settings
+    from dialiq.db import session_scope
 
     def ok(label: str, detail: str = "") -> None:
         typer.echo(f"  [OK]   {label}" + (f" — {detail}" if detail else ""))
@@ -77,9 +77,9 @@ def doctor() -> None:
 def init_db() -> None:
     """Create all tables from the ORM models (replaces Alembic).
 
-    Idempotent. The schema's single source of truth is maple/db.py.
+    Idempotent. The schema's single source of truth is dialiq/db.py.
     """
-    from maple.db import init_db as _init
+    from dialiq.db import init_db as _init
 
     _init()
     typer.echo("Schema created (all tables present).")
@@ -88,8 +88,8 @@ def init_db() -> None:
 @app.command()
 def ingest(xlsx_path: str) -> None:
     """Load + normalize a lead list from xlsx into the leads table."""
-    from maple.db import session_scope
-    from maple.ingest import load_xlsx
+    from dialiq.db import session_scope
+    from dialiq.ingest import load_xlsx
 
     path = Path(xlsx_path)
     if not path.exists():
@@ -116,18 +116,18 @@ def campaign(
     ),
 ) -> None:
     """Fire up to N calls respecting business hours and interleave rules."""
-    from maple.config import RunMode, get_settings
-    from maple.db import session_scope
-    from maple.llm.client import ClaudeClient
-    from maple.scheduling import run_campaign
-    from maple.voice import VoiceProvider
+    from dialiq.config import RunMode, get_settings
+    from dialiq.db import session_scope
+    from dialiq.llm.client import ClaudeClient
+    from dialiq.scheduling import run_campaign
+    from dialiq.voice import VoiceProvider
 
     settings = get_settings()
     client = ClaudeClient(settings.anthropic_api_key.get_secret_value())
 
     provider: VoiceProvider
     if settings.run_mode is RunMode.LIVE:
-        from maple.voice import VapiProvider
+        from dialiq.voice import VapiProvider
 
         provider = VapiProvider(
             api_key=settings.vapi_api_key.get_secret_value(),  # type: ignore[union-attr]
@@ -135,12 +135,12 @@ def campaign(
         )
         assistant_id = settings.vapi_assistant_id or ""
     elif settings.run_mode is RunMode.REPLAY:
-        from maple.voice import ReplayProvider
+        from dialiq.voice import ReplayProvider
 
         provider = ReplayProvider(transcripts_dir=Path("samples/transcripts"))
         assistant_id = "replay"
     else:
-        from maple.voice import MockProvider
+        from dialiq.voice import MockProvider
 
         provider = MockProvider()
         assistant_id = "mock"
@@ -168,9 +168,9 @@ def campaign(
 @app.command()
 def score(call_attempt_id: int = typer.Option(..., "--call-attempt-id")) -> None:
     """Re-score an existing call attempt against the current rubric."""
-    from maple.db import CallAttempt, Extraction, Score, session_scope, upsert_insert
-    from maple.llm.schemas import CallFacts
-    from maple.scoring import RUBRIC_VERSION, score_call
+    from dialiq.db import CallAttempt, Extraction, Score, session_scope, upsert_insert
+    from dialiq.llm.schemas import CallFacts
+    from dialiq.scoring import RUBRIC_VERSION, score_call
 
     with session_scope() as session:
         attempt = session.get(CallAttempt, call_attempt_id)
@@ -218,12 +218,12 @@ def score(call_attempt_id: int = typer.Option(..., "--call-attempt-id")) -> None
 @app.command()
 def replay(transcript_path: str) -> None:
     """Run the full extraction pipeline against a saved transcript JSON (no DB write)."""
-    from maple.config import get_settings
-    from maple.llm.client import ClaudeClient
-    from maple.llm.extractor import extract_call_facts
-    from maple.llm.passes import classify_answered_by, generate_one_liner
-    from maple.scoring import score_call
-    from maple.voice import EndOfCallReport
+    from dialiq.config import get_settings
+    from dialiq.llm.client import ClaudeClient
+    from dialiq.llm.extractor import extract_call_facts
+    from dialiq.llm.passes import classify_answered_by, generate_one_liner
+    from dialiq.scoring import score_call
+    from dialiq.voice import EndOfCallReport
 
     path = Path(transcript_path)
     if not path.exists():
@@ -277,8 +277,8 @@ def reset(
 
     from sqlalchemy import func, text
 
-    from maple.config import get_settings
-    from maple.db import CallAttempt, Extraction, Score, Transcript, session_scope
+    from dialiq.config import get_settings
+    from dialiq.db import CallAttempt, Extraction, Score, Transcript, session_scope
 
     settings = get_settings()
 
@@ -334,8 +334,8 @@ def export_ranked(
     output: str = typer.Option("samples/ranked.csv", "--output", "-o"),
 ) -> None:
     """Write ranked.csv sorted by SDR priority (HOT first, worst score first)."""
-    from maple.db import session_scope
-    from maple.export import write_ranked_csv
+    from dialiq.db import session_scope
+    from dialiq.export import write_ranked_csv
 
     output_path = Path(output)
     with session_scope() as session:
@@ -373,11 +373,11 @@ def call(
     """
     import phonenumbers
 
-    from maple.config import RunMode, get_settings
-    from maple.db import Lead, session_scope
-    from maple.llm.client import ClaudeClient
-    from maple.scheduling import build_call_request, record_call_outcome, resolve_order_context
-    from maple.voice import VapiProvider
+    from dialiq.config import RunMode, get_settings
+    from dialiq.db import Lead, session_scope
+    from dialiq.llm.client import ClaudeClient
+    from dialiq.scheduling import build_call_request, record_call_outcome, resolve_order_context
+    from dialiq.voice import VapiProvider
 
     settings = get_settings()
     if settings.run_mode is not RunMode.LIVE:

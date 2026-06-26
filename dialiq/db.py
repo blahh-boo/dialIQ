@@ -29,7 +29,7 @@ from sqlalchemy.orm import (
     sessionmaker,
 )
 
-from maple.config import get_settings
+from dialiq.config import get_settings
 
 
 class Base(DeclarativeBase):
@@ -48,7 +48,7 @@ BigIntKey = sa.BigInteger().with_variant(sa.Integer, "sqlite")
 def get_engine() -> Engine:
     """Return the cached SQLAlchemy engine.
 
-    SQLite is the default (zero-install local demo). For SQLite we allow
+    SQLite is the default (zero-install, local-first). For SQLite we allow
     cross-thread use (FastAPI background tasks) and turn on foreign-key
     enforcement so ``ON DELETE CASCADE`` works for `reset`.
     """
@@ -126,7 +126,7 @@ def init_db() -> None:
 
     Replaces Alembic: the schema's single source of truth is the models below,
     and the local DB is disposable. To change the schema: edit a model, then
-    `rm -f maple.db && make setup` (or drop/recreate if on the Postgres swap).
+    `rm -f dialiq.db && make setup` (or drop/recreate if on the Postgres swap).
     """
     Base.metadata.create_all(get_engine())
 

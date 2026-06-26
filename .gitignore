@@ -45,8 +45,8 @@ Thumbs.db
 *.log
 
 # Local database (SQLite default — disposable, rebuilt by `make seed`).
-# The glob also catches the WAL sidecars maple.db-wal / maple.db-shm.
-maple.db*
+# The glob also catches the WAL sidecars dialiq.db-wal / dialiq.db-shm.
+dialiq.db*
 *.sqlite
 *.sqlite3
 *.db-wal

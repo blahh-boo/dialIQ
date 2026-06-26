@@ -304,7 +304,7 @@ function TranscriptView({ transcript }: { transcript: TranscriptTurn[] }) {
               fontStyle: turn.role === 'system' ? 'italic' : 'normal',
             }}
           >
-            {turn.role === 'shopper' ? 'Maple AI' : turn.role === 'restaurant' ? 'Restaurant' : 'System'}
+            {turn.role === 'shopper' ? 'dialIQ AI' : turn.role === 'restaurant' ? 'Restaurant' : 'System'}
           </span>
           <span style={{ color: turn.role === 'system' ? 'var(--ink-faint)' : 'var(--ink)' }}>{turn.text}</span>
         </div>
