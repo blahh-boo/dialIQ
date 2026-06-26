@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Populate a deterministic demo dataset.
+# Populate a deterministic sample dataset.
 #
 # Re-run-safe BY CONSTRUCTION: the order is ingest → reset → campaign, so every
 # run starts from zero called leads and produces the identical queue. No "did I
@@ -54,19 +54,19 @@ RUN_MODE="$(grep -E '^[[:space:]]*RUN_MODE=' .env 2>/dev/null | tail -1 | cut -d
 RUN_MODE="${RUN_MODE:-mock}"
 if [[ "$RUN_MODE" == "live" && "${ALLOW_LIVE:-0}" != "1" ]]; then
   die "RUN_MODE=live would place ${LIMIT} REAL calls (cost + ethics).
-     This is almost never what you want for a demo seed.
+     This is almost never what you want for a sample seed.
      If you truly mean it:  ALLOW_LIVE=1 make seed"
 fi
 ok "RUN_MODE=${RUN_MODE}"
 
 # ── Guard 2: env / DB / key sane before we touch data ───────────────────────
 say "Health check (doctor)"
-uv run mystery-shop doctor
+uv run dialiq doctor
 ok "doctor passed"
 
 # ── Guard 3: schema must exist ──────────────────────────────────────────────
 say "Verifying schema exists"
-if ! uv run python -c "import sys; from sqlalchemy import inspect; from maple.db import get_engine; sys.exit(0 if 'leads' in inspect(get_engine()).get_table_names() else 1)" 2>/dev/null; then
+if ! uv run python -c "import sys; from sqlalchemy import inspect; from dialiq.db import get_engine; sys.exit(0 if 'leads' in inspect(get_engine()).get_table_names() else 1)" 2>/dev/null; then
   die "Schema not found (no 'leads' table). Run:  make setup"
 fi
 ok "Schema present"
@@ -79,19 +79,19 @@ ok "Found: ${LEADS_XLSX}"
 
 # ── Ordered: ingest → reset → campaign (deterministic every run) ────────────
 say "Ingesting leads (idempotent)"
-uv run mystery-shop ingest "$LEADS_XLSX"
+uv run dialiq ingest "$LEADS_XLSX"
 
 say "Resetting call data (clean slate)"
-uv run mystery-shop reset --yes
+uv run dialiq reset --yes
 
 say "Running campaign — ${LIMIT} ${RUN_MODE} calls"
-# Seeding is for demo data on canned transcripts — no real restaurant is dialed,
+# Seeding is for sample data on canned transcripts — no real restaurant is dialed,
 # so the 11am-2pm gate would only block you. The RUN_MODE guard above already
 # refuses live mode, so this flag is safe here.
-uv run mystery-shop campaign --limit "$LIMIT" --ignore-business-hours
+uv run dialiq campaign --limit "$LIMIT" --ignore-business-hours
 
 say "Writing ranked.csv"
-uv run mystery-shop export-ranked
+uv run dialiq export-ranked
 
 printf '\n\033[1;32mSeed complete.\033[0m Deterministic %s-lead dataset ready.\n' "$LIMIT"
-printf 'Start the demo:  make api   (terminal 1)   |   make ui   (terminal 2)\n'
+printf 'Start the app:  make api   (terminal 1)   |   make ui   (terminal 2)\n'

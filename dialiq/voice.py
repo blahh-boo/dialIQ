@@ -16,7 +16,7 @@ from typing import Any, Protocol, runtime_checkable
 
 from pydantic import BaseModel, ConfigDict, Field
 
-# samples/transcripts/ lives at the repo root; this module is maple/voice.py,
+# samples/transcripts/ lives at the repo root; this module is dialiq/voice.py,
 # so parents[1] is the repo root.
 _FIXTURES = Path(__file__).resolve().parents[1] / "samples" / "transcripts"
 
@@ -180,11 +180,11 @@ class VapiProvider:
 
     `place_call` is fire-and-forget (webhook returns the result — the production
     path). `place_call_and_wait` polls until the call ends and returns a fully
-    populated report — the no-public-URL path used by `mystery-shop call`.
+    populated report — the no-public-URL path used by `dialiq call`.
     """
 
     def __init__(self, *, api_key: str, phone_number_id: str) -> None:
-        from vapi import Vapi  # lazy: keeps `import maple.voice` cheap for mock/CI
+        from vapi import Vapi  # lazy: keeps `import dialiq.voice` cheap for mock/CI
 
         self._client = Vapi(token=api_key)
         self._phone_number_id = phone_number_id
@@ -227,10 +227,6 @@ class VapiProvider:
         while time.monotonic() < deadline:
             call = self._client.calls.get(placed.vapi_call_id)
             if getattr(call, "status", None) == "ended":
-                return PlacedCall(
-                    vapi_call_id=placed.vapi_call_id, report=_call_to_report(call)
-                )
+                return PlacedCall(vapi_call_id=placed.vapi_call_id, report=_call_to_report(call))
             time.sleep(poll_interval)
-        raise TimeoutError(
-            f"Call {placed.vapi_call_id} did not end within {poll_timeout}s"
-        )
+        raise TimeoutError(f"Call {placed.vapi_call_id} did not end within {poll_timeout}s")

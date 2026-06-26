@@ -6,7 +6,8 @@ Two groups:
   pipeline's own `CallFacts`/`ScoreResult` — the frontend plugs into the
   same shapes the extractor and rubric produce.
 """
-## blueprint for what the data will look like returned from endpoint. Since ORM is matching the database tables, these models are matching the shape of the data we want to return to the frontend. 1:1 with row in databse 
+
+## blueprint for what the data will look like returned from endpoint. Since ORM is matching the database tables, these models are matching the shape of the data we want to return to the frontend. 1:1 with row in databse
 from __future__ import annotations
 
 from datetime import datetime
@@ -14,7 +15,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from maple.llm.schemas import AnsweredBy, CallFacts, ScoreResult
+from dialiq.llm.schemas import AnsweredBy, CallFacts, ScoreResult
 
 # ── Vapi webhook payloads ───────────────────────────────────────────────────
 

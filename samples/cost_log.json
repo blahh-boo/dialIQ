@@ -30,6 +30,6 @@
   "full_2355_lead_projection_usd": {
     "if_all_picked_up": 864.50,
     "if_50pct_pickup":  450.00,
-    "comment": "Out of scope for this take-home. Documented for SDR ops planning."
+    "comment": "Out of scope for the current run. Documented for SDR ops planning."
   }
 }

@@ -7,10 +7,10 @@ import logging
 import phonenumbers
 from sqlalchemy.orm import Session
 
-from maple.db import (
+from dialiq.db import (
     AnsweredBy as DBAnsweredBy,
 )
-from maple.db import (
+from dialiq.db import (
     CallAttempt,
     CallStatus,
     Extraction,
@@ -18,17 +18,17 @@ from maple.db import (
     Score,
     Transcript,
 )
-from maple.llm.client import ClaudeClient
-from maple.llm.extractor import (
+from dialiq.llm.client import ClaudeClient
+from dialiq.llm.extractor import (
     EXTRACTOR_MODEL,
     EXTRACTOR_PROMPT_VERSION,
     extract_call_facts,
 )
-from maple.llm.passes import classify_answered_by, generate_one_liner
-from maple.llm.schemas import AnsweredBy
-from maple.scoring import RUBRIC_VERSION, score_call
-from maple.voice import EndOfCallReport, TranscriptMessage
-from maple.web.models import VapiEndOfCallReport
+from dialiq.llm.passes import classify_answered_by, generate_one_liner
+from dialiq.llm.schemas import AnsweredBy
+from dialiq.scoring import RUBRIC_VERSION, score_call
+from dialiq.voice import EndOfCallReport, TranscriptMessage
+from dialiq.web.models import VapiEndOfCallReport
 
 logger = logging.getLogger(__name__)
 

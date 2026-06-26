@@ -21,10 +21,10 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from maple.db import (
+from dialiq.db import (
     AnsweredBy as DBAnsweredBy,
 )
-from maple.db import (
+from dialiq.db import (
     CallAttempt,
     CallStatus,
     Extraction,
@@ -32,11 +32,11 @@ from maple.db import (
     Score,
     Transcript,
 )
-from maple.llm.client import ClaudeClient
-from maple.llm.extractor import EXTRACTOR_MODEL, EXTRACTOR_PROMPT_VERSION, extract_call_facts
-from maple.llm.passes import classify_answered_by, generate_one_liner, infer_cuisine_and_order
-from maple.scoring import RUBRIC_VERSION, score_call
-from maple.voice import EndOfCallReport, PlacedCall, VoiceProvider
+from dialiq.llm.client import ClaudeClient
+from dialiq.llm.extractor import EXTRACTOR_MODEL, EXTRACTOR_PROMPT_VERSION, extract_call_facts
+from dialiq.llm.passes import classify_answered_by, generate_one_liner, infer_cuisine_and_order
+from dialiq.scoring import RUBRIC_VERSION, score_call
+from dialiq.voice import EndOfCallReport, PlacedCall, VoiceProvider
 
 logger = logging.getLogger(__name__)
 
@@ -290,8 +290,9 @@ def _persist_extraction(
         )
     )
 
-# This function is responsible for recording the outcome of a call attempt. It takes in the call request, the placed call information, and the database session 
-# and Claude client for processing. The function persists the call attempt information in the database 
+
+# This function is responsible for recording the outcome of a call attempt. It takes in the call request, the placed call information, and the database session
+# and Claude client for processing. The function persists the call attempt information in the database
 # and, if a report is available (for mock/replay scenarios), it also persists the transcript and runs the extraction pipeline to classify, extract, and score the call data.
 def record_call_outcome(
     request: CallRequest,
@@ -341,8 +342,10 @@ def record_call_outcome(
     except Exception:
         logger.exception("Extraction failed for call_attempt %d", attempt.id)
 
+
 ## This function is the main campaign loop, which orchestrates the entire process of selecting leads, placing calls, and recording outcomes.
 ## Decides what to otder, places the call, inspect transcript, score and write back
+
 
 def run_campaign(
     *,

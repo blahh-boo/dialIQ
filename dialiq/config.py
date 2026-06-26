@@ -30,9 +30,9 @@ class Settings(BaseSettings):
     run_mode: RunMode = RunMode.MOCK
 
     database_url: str = Field(
-        default="sqlite:///maple.db",
+        default="sqlite:///dialiq.db",
         description=(
-            "SQLAlchemy DSN. Default SQLite = zero-install local demo. "
+            "SQLAlchemy DSN. Default SQLite = zero-install local default. "
             "Production swap: set postgresql+psycopg://host/db and re-add the "
             "psycopg dependency — no model/query code changes (dialect-portable)."
         ),

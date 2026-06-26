@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time provisioning for Mystery Shop.
+# One-time provisioning for dialIQ.
 #
 # SQLite by default → zero infra: no server to start, no database to create.
 # `init-db` creates the schema (and the .db file) from the ORM models.
@@ -14,11 +14,11 @@ ok()  { printf '  \033[1;32m✓\033[0m %s\n' "$1"; }
 
 # ── 1. Create schema from the ORM models (idempotent — no Alembic) ──────────
 say "Creating schema"
-uv run mystery-shop init-db
+uv run dialiq init-db
 ok "Schema present"
 
 # ── 2. Final gate: doctor must pass (exits non-zero on any problem) ─────────
 say "Running health check"
-uv run mystery-shop doctor
+uv run dialiq doctor
 
 printf '\n\033[1;32mSetup complete.\033[0m Next:  make seed\n'

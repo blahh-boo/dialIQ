@@ -5,12 +5,12 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from maple.llm.extractor import (
+from dialiq.llm.extractor import (
     EXTRACTOR_PROMPT_VERSION,
     _no_pickup_facts,
     _parse_tool_input,
 )
-from maple.llm.schemas import AnsweredBy, CallFacts
+from dialiq.llm.schemas import AnsweredBy, CallFacts
 
 # ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -167,14 +167,14 @@ def test_no_pickup_facts_metadata_zero_confidence() -> None:
 def test_extractor_prompt_version_file_exists() -> None:
     from pathlib import Path
 
-    prompts_dir = Path(__file__).parent.parent / "maple" / "llm" / "prompts"
+    prompts_dir = Path(__file__).parent.parent / "dialiq" / "llm" / "prompts"
     assert (prompts_dir / EXTRACTOR_PROMPT_VERSION).exists()
 
 
 def test_classifier_prompt_version_file_exists() -> None:
     from pathlib import Path
 
-    from maple.llm.passes import CLASSIFIER_PROMPT_VERSION
+    from dialiq.llm.passes import CLASSIFIER_PROMPT_VERSION
 
-    prompts_dir = Path(__file__).parent.parent / "maple" / "llm" / "prompts"
+    prompts_dir = Path(__file__).parent.parent / "dialiq" / "llm" / "prompts"
     assert (prompts_dir / CLASSIFIER_PROMPT_VERSION).exists()

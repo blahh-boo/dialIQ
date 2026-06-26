@@ -1,6 +1,6 @@
 import type { Tier } from '../types';
 
-export function MapleMark({ size = 22 }: { size?: number }) {
+export function DialiqMark({ size = 22 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="12" cy="12" r="10" fill="var(--accent)" />

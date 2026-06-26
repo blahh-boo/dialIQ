@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from maple.ingest import (
+from dialiq.ingest import (
     PhoneParseError,
     _infer_timezone,
     _name_from_url,

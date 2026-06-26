@@ -8,7 +8,7 @@ point directly at the broken weight.
 from __future__ import annotations
 
 import pytest
-from maple.scoring import COLD_MIN, HOT_MAX, RUBRIC_VERSION, classify_tier, score_call
+from dialiq.scoring import COLD_MIN, HOT_MAX, RUBRIC_VERSION, classify_tier, score_call
 
 from tests.factories import make_call_facts
 

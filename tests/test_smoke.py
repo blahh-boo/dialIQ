@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import maple
-from maple.config import RunMode, Settings
+import dialiq
+from dialiq.config import RunMode, Settings
 
 
 def test_package_has_version() -> None:
-    assert isinstance(maple.__version__, str)
-    assert maple.__version__
+    assert isinstance(dialiq.__version__, str)
+    assert dialiq.__version__
 
 
 def test_settings_load_with_defaults() -> None:

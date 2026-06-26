@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 from timezonefinder import TimezoneFinder
 
-from maple.db import Lead, upsert_insert
+from dialiq.db import Lead, upsert_insert
 
 logger = logging.getLogger(__name__)
 
@@ -161,6 +161,7 @@ def _normalize_state(raw: str | None) -> str | None:
 class PhoneParseError(ValueError):
     """Raised when a phone number cannot be normalized to E.164."""
 
+
 ## Thiis is the normalized lead table format, after parsing/normalizing the raw xlsx row but before DB insertion.
 class LeadIngest(BaseModel):
     """A normalized lead row ready for DB insertion."""
@@ -251,6 +252,7 @@ def _infer_timezone(postal_code: str | None, state: str | None) -> str | None:
         return _STATE_TZ.get(state.strip().lower())
 
     return None
+
 
 ## This is the normalized lead format, after parsing/normalizing the raw xlsx row but before DB insertion.
 ## creates a LeadIngest object

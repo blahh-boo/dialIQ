@@ -1,6 +1,6 @@
 import { useCampaignStats, useMe } from '../api';
 import { Icon } from './Icons';
-import { MapleMark } from './atoms';
+import { DialiqMark } from './atoms';
 
 function CampaignChip({
   dot,
@@ -57,8 +57,8 @@ export function TopBar() {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 188 }}>
-        <MapleMark />
-        <span style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.01em' }}>Maple</span>
+        <DialiqMark />
+        <span style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.01em' }}>dialIQ</span>
         <span
           style={{
             fontFamily: 'var(--font-mono)',

@@ -14,8 +14,8 @@ from typing import Any, cast
 import anthropic
 from pydantic import BaseModel, ConfigDict
 
-from maple.llm.client import ClaudeClient
-from maple.llm.schemas import AnsweredBy, CallFacts, ScoreResult
+from dialiq.llm.client import ClaudeClient
+from dialiq.llm.schemas import AnsweredBy, CallFacts, ScoreResult
 
 # ── Pre-call inference (Sonnet) ─────────────────────────────────────────────
 PRECALL_MODEL = "claude-sonnet-4-6"

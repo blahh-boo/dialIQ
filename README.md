@@ -1,5 +1,4 @@
-<img width="1420" height="860" alt="PNG image" src="https://github.com/user-attachments/assets/c0cd1b38-dadb-4679-acf8-9b85e807a3f1" />
-# Mystery Shop
+# dialIQ
 
 Automated phone-based mystery shopping for restaurant leads. Places a takeout-order call via Vapi, extracts ten structured facts per call with Claude, scores each call deterministically, and outputs an SDR-ranked CSV.
 
@@ -40,7 +39,7 @@ leads (DB)
 ranked.csv ◄── export-ranked: HOT first, worst score first within tier
 ```
 
-Five tables: `leads`, `call_attempts`, `transcripts`, `extractions`, `scores`. Models + schema bootstrap in [maple/db.py](maple/db.py) (no Alembic — `init_db()` builds it from the models).
+Five tables: `leads`, `call_attempts`, `transcripts`, `extractions`, `scores`. Models + schema bootstrap in [dialiq/db.py](dialiq/db.py) (no Alembic — `init_db()` builds it from the models).
 
 ## Quick start
 
@@ -55,7 +54,7 @@ cp .env.example .env          # then put your real ANTHROPIC_API_KEY in .env
 # 1. create the schema and verify your setup (SQLite file created automatically)
 make setup
 
-# 2. load a deterministic demo dataset — safe to re-run
+# 2. load a deterministic sample dataset — safe to re-run
 make seed
 
 # 3. run the two servers (two terminals)
@@ -85,11 +84,11 @@ fully recovers on the next `make seed`. Protections built into `make seed`:
 
 | `make` target | Equivalent manual commands |
 |---|---|
-| `make setup`  | `uv run mystery-shop init-db` → `uv run mystery-shop doctor` |
-| `make seed`   | `ingest data.xlsx` → `mystery-shop reset --yes` → `campaign --limit 20 --ignore-business-hours` → `export-ranked` |
-| `make api`    | `uv run uvicorn maple.web.app:app --reload` |
+| `make setup`  | `uv run dialiq init-db` → `uv run dialiq doctor` |
+| `make seed`   | `ingest data.xlsx` → `dialiq reset --yes` → `campaign --limit 20 --ignore-business-hours` → `export-ranked` |
+| `make api`    | `uv run uvicorn dialiq.web.app:app --reload` |
 | `make ui`     | `npm --prefix frontend run dev` |
-| `make reset`  | `uv run mystery-shop reset` (interactive confirm; wipes call data, keeps leads) |
+| `make reset`  | `uv run dialiq reset` (interactive confirm; wipes call data, keeps leads) |
 | `make call NUMBER=+1XXX` | One live call via polling — no ngrok needed. Writes to DB + saves fixture. |
 | `make campaign-live LIMIT=N` | Live campaign against real lead list. Webhook path — needs ngrok. |
 | `make mock [LIMIT=5]` | Mock campaign locally — no calls, no credits. |
@@ -101,7 +100,7 @@ inspectable wrapper, not a black box.
 
 | Mode               | Voice provider                                        | Network?      | Use case                                      |
 | ------------------ | ----------------------------------------------------- | ------------- | --------------------------------------------- |
-| `mock` (default) | canned transcripts from `samples/transcripts/`      | Claude only   | Tests, CI, demos                              |
+| `mock` (default) | canned transcripts from `samples/transcripts/`      | Claude only   | Tests, CI, local runs                         |
 | `replay`         | same fixtures, treated as "real captured transcripts" | Claude only   | Prompt iteration without burning Vapi credits |
 | `live`           | Vapi outbound calls                                   | Vapi + Claude | Real campaigns                                |
 
@@ -129,9 +128,9 @@ Live mode requires the four `VAPI_*` env vars (enforced by config validator).
 
 ## The 10 CallFacts (extraction shape)
 
-Defined in [maple/llm/schemas.py](maple/llm/schemas.py). Sonnet's strict tool-use call guarantees schema-valid output on every extraction — no post-hoc parsing or fallback guessing. Each non-boolean field carries a nested `ExtractionMetadata` with a `confidence` float (0–1) and a verbatim `evidence` quote from the transcript, so every fact is auditable back to the words that produced it.
+Defined in [dialiq/llm/schemas.py](dialiq/llm/schemas.py). Sonnet's strict tool-use call guarantees schema-valid output on every extraction — no post-hoc parsing or fallback guessing. Each non-boolean field carries a nested `ExtractionMetadata` with a `confidence` float (0–1) and a verbatim `evidence` quote from the transcript, so every fact is auditable back to the words that produced it.
 
-**Scored** (fed into [maple/scoring.py](maple/scoring.py)):
+**Scored** (fed into [dialiq/scoring.py](dialiq/scoring.py)):
 
 1. `pickup: bool` — load-bearing; `False` is always HOT
 2. `rings_to_answer: int | None`
@@ -191,7 +190,7 @@ See [explore_leads.ipynb](explore_leads.ipynb) for the visual walkthrough.
 
 ```bash
 uv run ruff check && uv run ruff format --check
-uv run mypy maple
+uv run mypy dialiq
 uv run pytest
 ```
 
@@ -200,7 +199,7 @@ uv run pytest
 ## Project layout
 
 ```
-maple/
+dialiq/
 ├── cli.py            # typer subcommands (doctor, init-db, ingest, campaign, ...)
 ├── config.py         # pydantic-settings, RUN_MODE validation
 ├── db.py             # 5 SQLAlchemy models + session_scope() + init_db() (no Alembic)
@@ -222,7 +221,7 @@ maple/
     └── models.py     # Vapi payload models + cockpit API response schemas
 ```
 
-Schema changes: edit a model in `db.py`, then `rm -f maple.db && make setup`.
+Schema changes: edit a model in `db.py`, then `rm -f dialiq.db && make setup`.
 The DB is disposable and local — `make seed` rebuilds it deterministically.
 
 ## Operations
@@ -233,7 +232,7 @@ inspecting the database directly.
 
 | Component | Check | Healthy output |
 |---|---|---|
-| **Database + schema + key** | `uv run mystery-shop doctor` | `[OK]` lines for env, database, anthropic key |
+| **Database + schema + key** | `uv run dialiq doctor` | `[OK]` lines for env, database, anthropic key |
 | **Backend API** | `curl -s localhost:8000/health` | `{"status":"ok"}` |
 | **Backend has data** | `curl -s localhost:8000/api/campaign/stats` | JSON with `mystery_shopped > 0` |
 | **Frontend** | open `http://localhost:5173` | the cockpit renders |
@@ -247,7 +246,7 @@ If `doctor` is green but the queue is empty, the DB is live but unseeded — run
 Open a SQL shell (SQLite default):
 
 ```bash
-sqlite3 maple.db
+sqlite3 dialiq.db
 ```
 
 Useful commands inside the shell:
@@ -262,11 +261,11 @@ Useful commands inside the shell:
 One-liners without entering the shell:
 
 ```bash
-sqlite3 maple.db "SELECT count(*) FROM leads;"
-sqlite3 maple.db "SELECT tier, count(*) FROM scores GROUP BY tier;"
+sqlite3 dialiq.db "SELECT count(*) FROM leads;"
+sqlite3 dialiq.db "SELECT tier, count(*) FROM scores GROUP BY tier;"
 ```
 
-If you've swapped to PostgreSQL (`DATABASE_URL=postgresql+psycopg://...`), replace `sqlite3 maple.db` with `psql <your-db-name>`.
+If you've swapped to PostgreSQL (`DATABASE_URL=postgresql+psycopg://...`), replace `sqlite3 dialiq.db` with `psql <your-db-name>`.
 
 ## The 5 tables and what fills them
 
@@ -316,8 +315,8 @@ WHERE s.pickup = false;
 | Want | Command |
 |---|---|
 | Wipe call data, keep leads (interactive confirm) | `make reset` |
-| Wipe + reload deterministic demo data | `make seed` (does reset → campaign internally) |
-| Nuke the whole DB and start over | `rm -f maple.db && make setup && make seed` |
+| Wipe + reload deterministic sample data | `make seed` (does reset → campaign internally) |
+| Nuke the whole DB and start over | `rm -f dialiq.db && make setup && make seed` |
 
 `make seed` is re-run-safe by construction — running it again always yields the
 identical queue (it resets call data before re-running the campaign).
@@ -329,3 +328,7 @@ identical queue (it resets call data before re-running the campaign).
 - **Frontend** (`make ui`): Vite dev server output; build errors show in the
   browser console and that terminal.
 - Nothing logs to a file by default (local-first, `LOG_LEVEL` in `.env`).
+
+---
+
+*Inspired by Maple.*
